@@ -11,6 +11,26 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Netlify Forms: hidden form so Netlify detects it at build time (for same-origin POST, no CORS) -->
+    <form name="byd-giveaway" method="post" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="byd-giveaway" />
+      <input type="text" name="fullName" />
+      <input type="email" name="email" />
+      <input type="text" name="phone" />
+      <input type="text" name="dateOfBirth" />
+      <input type="text" name="address" />
+      <input type="text" name="preferredContact" />
+      <input type="text" name="isResident" />
+      <input type="text" name="isAdult" />
+      <input type="text" name="previousPromotions" />
+      <input type="text" name="vehicleModel" />
+      <input type="text" name="vehicleModelOther" />
+      <input type="text" name="ownsCar" />
+      <input type="text" name="whyWin" />
+      <input type="text" name="marketingConsent" />
+      <input type="text" name="confirmAccurate" />
+      <input type="text" name="bot-field" />
+    </form>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

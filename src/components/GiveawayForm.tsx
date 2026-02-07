@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { giveawayFormSchema, type GiveawayFormData } from '../lib/schema'
-import { ELIGIBILITY_COUNTRY, FORMSUBMIT_EMAIL } from '../config'
+import { ELIGIBILITY_COUNTRY, FORMSUBMIT_EMAIL, USE_NETLIFY_FORMS } from '../config'
 import { useT } from '../context/LocaleContext'
 import { SuccessModal } from './SuccessModal'
 
@@ -97,13 +97,54 @@ export function GiveawayForm() {
 
   const onSubmit = async (data: GiveawayFormData) => {
     setSubmitError(null)
+
+    // 1. Netlify Forms (same-origin, no CORS) – when deployed on Netlify
+    if (USE_NETLIFY_FORMS) {
+      try {
+        const formData = new URLSearchParams()
+        formData.set('form-name', 'byd-giveaway')
+        const fields: [string, string | undefined][] = [
+          ['fullName', data.fullName],
+          ['email', data.email],
+          ['phone', data.phone],
+          ['dateOfBirth', data.dateOfBirth],
+          ['address', data.address],
+          ['preferredContact', data.preferredContact],
+          ['isResident', data.isResident],
+          ['isAdult', data.isAdult],
+          ['previousPromotions', data.previousPromotions],
+          ['vehicleModel', data.vehicleModel],
+          ['vehicleModelOther', data.vehicleModelOther],
+          ['ownsCar', data.ownsCar],
+          ['whyWin', data.whyWin],
+          ['marketingConsent', data.marketingConsent],
+          ['confirmAccurate', data.confirmAccurate],
+        ]
+        fields.forEach(([name, value]) => {
+          if (value != null && value !== '') formData.set(name, value)
+        })
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData.toString(),
+        })
+        if (!res.ok) throw new Error('Netlify Forms submit failed')
+        setShowSuccess(true)
+        reset()
+        return
+      } catch {
+        setSubmitError(t('submitError'))
+        return
+      }
+    }
+
+    // 2. Formsubmit.co (iframe POST) – fallback
     if (!FORMSUBMIT_EMAIL) {
-      console.log('Form data (no email configured):', data)
+      console.log('Form data (no backend configured):', data)
       setShowSuccess(true)
       reset()
       return
     }
-    // Formsubmit.co: native form POST to hidden iframe – no fetch, no CORS
     try {
       const form = document.createElement('form')
       form.action = `https://formsubmit.co/${encodeURIComponent(FORMSUBMIT_EMAIL)}`
@@ -142,7 +183,9 @@ export function GiveawayForm() {
       form.appendChild(subject)
       document.body.appendChild(form)
       form.submit()
-      document.body.removeChild(form)
+      setTimeout(() => {
+        if (form.parentNode) form.parentNode.removeChild(form)
+      }, 5000)
       setShowSuccess(true)
       reset()
     } catch {

@@ -4,10 +4,15 @@
 export const ELIGIBILITY_COUNTRY = 'your country'
 
 /**
- * Formsubmit.co – FREE, no account needed, no CORS (uses form POST to iframe).
- * Set this to the email where you want to receive submissions.
- * First submission will send an activation email to this address.
- * Or set VITE_FORMSUBMIT_EMAIL in .env
+ * Netlify Forms – use when deployed on Netlify. Same-origin POST, no CORS.
+ * Set VITE_USE_NETLIFY_FORMS=true in Netlify env. Enable email in Netlify → Forms → Form notifications.
+ */
+export const USE_NETLIFY_FORMS =
+  import.meta.env.VITE_USE_NETLIFY_FORMS === 'true'
+
+/**
+ * Formsubmit.co – fallback if not using Netlify Forms.
+ * Set VITE_FORMSUBMIT_EMAIL in .env for Formsubmit.
  */
 export const FORMSUBMIT_EMAIL =
   import.meta.env.VITE_FORMSUBMIT_EMAIL || ''
